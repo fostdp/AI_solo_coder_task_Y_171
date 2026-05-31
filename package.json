@@ -1,0 +1,15 @@
+{
+  "name": "battery-electrode-drying-simulator",
+  "version": "1.0.0",
+  "description": "电池极片干燥模拟全栈应用",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.6",
+    "cors": "^2.8.5"
+  }
+}

@@ -1,0 +1,9 @@
+node_modules
+npm-debug.log
+.git
+.gitignore
+*.md
+.env
+data/
+drying_simulator.db
+test-validation.js

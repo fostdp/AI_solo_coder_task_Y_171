@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>电池极片干燥模拟系统</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>电池极片干燥模拟系统</h1>
+      <p class="subtitle">统一干燥动力学框架 · 传热-传质-扩散-结皮</p>
+    </header>
+
+    <div class="main-content">
+      <div class="left-panel">
+        <div class="control-panel">
+          <h2>干燥参数控制</h2>
+          
+          <div class="control-group">
+            <label>
+              <span>干燥温度 (°C)</span>
+              <input type="range" id="temperature" min="60" max="150" value="100" step="1">
+              <span class="value" id="tempValue">100</span>
+            </label>
+          </div>
+
+          <div class="control-group">
+            <label>
+              <span>热风风速 (m/s)</span>
+              <input type="range" id="airSpeed" min="0.5" max="5" value="2" step="0.1">
+              <span class="value" id="speedValue">2.0</span>
+            </label>
+          </div>
+
+          <div class="control-group">
+            <label>
+              <span>初始溶剂比例 (%)</span>
+              <input type="range" id="solventRatio" min="20" max="60" value="40" step="1">
+              <span class="value" id="solventValue">40</span>
+            </label>
+          </div>
+
+          <div class="control-group">
+            <label>
+              <span>涂层厚度 (μm)</span>
+              <input type="range" id="coatingThickness" min="50" max="300" value="150" step="10">
+              <span class="value" id="thicknessValue">150</span>
+            </label>
+          </div>
+
+          <div class="control-group">
+            <label>
+              <span>模拟时间 (s)</span>
+              <input type="range" id="simTime" min="5" max="60" value="30" step="1">
+              <span class="value" id="timeValue">30</span>
+            </label>
+          </div>
+
+          <div class="button-group">
+            <button id="startBtn" class="btn btn-primary">开始模拟</button>
+            <button id="pauseBtn" class="btn btn-secondary" disabled>暂停</button>
+            <button id="snapshotBtn" class="btn btn-success">保存快照</button>
+            <button id="resetBtn" class="btn btn-danger">重置</button>
+          </div>
+        </div>
+
+        <div class="data-panel">
+          <h2>实时数据</h2>
+          <div class="data-grid">
+            <div class="data-item">
+              <span class="label">蒸发速率</span>
+              <span class="data-value" id="evapRate">0.00</span>
+              <span class="unit">%/s</span>
+            </div>
+            <div class="data-item">
+              <span class="label">平均温度</span>
+              <span class="data-value" id="avgTemp">25.0</span>
+              <span class="unit">°C</span>
+            </div>
+            <div class="data-item">
+              <span class="label">溶剂残留</span>
+              <span class="data-value" id="solventResidual">40.0</span>
+              <span class="unit">%</span>
+            </div>
+            <div class="data-item">
+              <span class="label">孔隙率</span>
+              <span class="data-value" id="porosity">0.0</span>
+              <span class="unit">%</span>
+            </div>
+            <div class="data-item">
+              <span class="label">模拟进度</span>
+              <span class="data-value" id="progress">0</span>
+              <span class="unit">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-panel">
+          <h2>干燥阶段</h2>
+          <div class="stage-indicator">
+            <span class="stage-badge stage-none" id="dryingStage">未开始</span>
+          </div>
+          <div class="stage-times">
+            <div class="stage-time">
+              <span class="label">恒速段时长</span>
+              <span class="value" id="constantRateDuration">0.0</span>
+              <span class="unit">s</span>
+            </div>
+            <div class="stage-time">
+              <span class="label">降速段起点</span>
+              <span class="value" id="fallingRateStart">—</span>
+              <span class="unit">s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="crust-panel">
+          <h2>结皮状态</h2>
+          <div class="crust-indicator">
+            <span class="crust-badge crust-none" id="crustStatus">未结皮</span>
+          </div>
+        </div>
+
+        <div class="residual-panel">
+          <h2>残余溶剂分布</h2>
+          <div class="residual-grid">
+            <div class="residual-item surface">
+              <span class="label">表面层</span>
+              <span class="value" id="surfaceResidual">40.0</span>
+              <span class="unit">%</span>
+            </div>
+            <div class="residual-item middle">
+              <span class="label">中间层</span>
+              <span class="value" id="middleResidual">40.0</span>
+              <span class="unit">%</span>
+            </div>
+            <div class="residual-item bottom">
+              <span class="label">底部层</span>
+              <span class="value" id="bottomResidual">40.0</span>
+              <span class="unit">%</span>
+            </div>
+            <div class="residual-item total">
+              <span class="label">总体</span>
+              <span class="value" id="totalResidual">40.0</span>
+              <span class="unit">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="display-mode">
+          <h2>显示模式</h2>
+          <div class="mode-buttons">
+            <button class="mode-btn active" data-mode="temperature">温度场</button>
+            <button class="mode-btn" data-mode="solvent">溶剂分布</button>
+            <button class="mode-btn" data-mode="both">叠加显示</button>
+          </div>
+        </div>
+
+        <div class="export-panel">
+          <h2>数据导出</h2>
+          <div class="export-buttons">
+            <button id="exportJsonBtn" class="btn btn-info">导出JSON</button>
+            <button id="exportCsvBtn" class="btn btn-info">导出CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-panel">
+        <div class="canvas-container">
+          <div class="canvas-header">
+            <h2 id="canvasTitle">温度场分布</h2>
+            <div class="legend" id="tempLegend">
+              <span class="legend-label">25°C</span>
+              <div class="legend-bar temp-bar"></div>
+              <span class="legend-label" id="maxTempLabel">100°C</span>
+            </div>
+          </div>
+          <canvas id="mainCanvas" width="800" height="500"></canvas>
+          <div class="coating-label">
+            <span>← 热风入口</span>
+            <span>极片涂层截面 →</span>
+          </div>
+        </div>
+
+        <div class="charts-container">
+          <div class="chart-panel">
+            <h3>干燥速率曲线</h3>
+            <canvas id="evaporationChart"></canvas>
+          </div>
+          <div class="chart-panel">
+            <h3>温度剖面图</h3>
+            <canvas id="temperatureChart"></canvas>
+          </div>
+        </div>
+
+        <div class="history-panel">
+          <h2>质量快照历史</h2>
+          <div class="history-list" id="historyList">
+            <p class="empty">暂无快照记录</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
